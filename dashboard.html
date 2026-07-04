@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JanPriority — MP Constituency Dashboard</title>
+  <meta name="description" content="AI-powered constituency development dashboard. View citizen demand hotspots, priority rankings, and demographic insights.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar" id="main-navbar">
+    <div class="container flex-between" style="height:100%">
+      <a href="index.html" class="nav-brand" id="nav-brand-link">
+        <span class="nav-brand-icon">🏛️</span>
+        <span data-i18n="nav_brand">JanPriority</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link" id="nav-citizen-link" data-i18n="nav_citizen">Submit Suggestion</a>
+        <a href="dashboard.html" class="nav-link active" id="nav-dashboard-link" data-i18n="nav_dashboard">MP Dashboard</a>
+      </div>
+      <div class="lang-switcher" id="lang-switcher">
+        <button class="lang-btn active" data-lang="en" id="lang-en">EN</button>
+        <button class="lang-btn" data-lang="hi" id="lang-hi">हि</button>
+        <button class="lang-btn" data-lang="ta" id="lang-ta">த</button>
+        <button class="lang-btn" data-lang="te" id="lang-te">తె</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== Dashboard Content ===== -->
+  <main class="dashboard-main">
+    <div class="container">
+
+      <!-- Dashboard Header -->
+      <header class="dash-header" id="dash-header">
+        <div class="dash-header-top">
+          <div class="dash-header-text">
+            <h1 class="dash-title text-gradient" data-i18n="dash_title">Constituency Dashboard</h1>
+            <p class="dash-subtitle" data-i18n="dash_subtitle">Janpur Parliamentary Constituency • AI-Powered Insights</p>
+          </div>
+          <button class="btn-export" id="btn-export-report" data-i18n="dash_export">
+            <span class="btn-export-icon">📥</span>
+            Export Report
+          </button>
+        </div>
+        <div class="dash-filters" id="dash-filters">
+          <div class="filter-pill">
+            <label for="filter-category" class="filter-label" data-i18n="dash_filter_category">Category</label>
+            <select id="filter-category" class="filter-select">
+              <option value="all" data-i18n="dash_filter_all">All Categories</option>
+              <option value="education" data-i18n="cat_education">Education</option>
+              <option value="healthcare" data-i18n="cat_healthcare">Healthcare</option>
+              <option value="roads" data-i18n="cat_roads">Roads & Transport</option>
+              <option value="water" data-i18n="cat_water">Water & Sanitation</option>
+              <option value="employment" data-i18n="cat_employment">Employment</option>
+              <option value="electricity" data-i18n="cat_electricity">Electricity</option>
+              <option value="safety" data-i18n="cat_safety">Public Safety</option>
+            </select>
+          </div>
+          <div class="filter-pill">
+            <label for="filter-ward" class="filter-label" data-i18n="dash_filter_ward">Ward</label>
+            <select id="filter-ward" class="filter-select">
+              <option value="all" data-i18n="dash_filter_all_wards">All Wards</option>
+            </select>
+          </div>
+          <div class="filter-pill">
+            <label for="filter-date" class="filter-label" data-i18n="dash_filter_date">Period</label>
+            <select id="filter-date" class="filter-select">
+              <option value="all" data-i18n="dash_date_all">All Time</option>
+              <option value="7" data-i18n="dash_date_7">Last 7 Days</option>
+              <option value="30" data-i18n="dash_date_30">Last 30 Days</option>
+              <option value="90" data-i18n="dash_date_90">Last 90 Days</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards" id="summary-cards">
+        <div class="summary-card" id="card-total">
+          <div class="summary-card-icon">📊</div>
+          <div class="summary-card-value" id="total-submissions-count">0</div>
+          <div class="summary-card-label" data-i18n="dash_total_submissions">Total Submissions</div>
+          <div class="summary-card-trend" id="total-submissions-trend">
+            <svg class="sparkline" width="80" height="24" viewBox="0 0 80 24" id="sparkline-total">
+              <polyline fill="none" stroke="var(--accent-teal)" stroke-width="1.5" points="0,20 10,18 20,15 30,16 40,12 50,10 60,8 70,6 80,4" />
+            </svg>
+          </div>
+        </div>
+        <div class="summary-card" id="card-theme">
+          <div class="summary-card-icon">🎯</div>
+          <div class="summary-card-value" id="top-theme-name">—</div>
+          <div class="summary-card-label" data-i18n="dash_top_theme">Top Theme</div>
+          <div class="summary-card-trend" id="top-theme-percent"></div>
+        </div>
+        <div class="summary-card" id="card-ward">
+          <div class="summary-card-icon">📍</div>
+          <div class="summary-card-value" id="hottest-ward-name">—</div>
+          <div class="summary-card-label" data-i18n="dash_hottest_ward">Hottest Ward</div>
+          <div class="summary-card-trend" id="hottest-ward-count"></div>
+        </div>
+        <div class="summary-card" id="card-priority">
+          <div class="summary-card-icon">⚡</div>
+          <div class="summary-card-value" id="top-priority-score">0</div>
+          <div class="summary-card-label" data-i18n="dash_priority_score">Top Priority Score</div>
+          <div class="summary-card-trend" id="top-priority-name"></div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dash-grid" id="dash-grid">
+
+        <!-- Left Column -->
+        <div class="dash-col-left">
+
+          <!-- Demand Hotspot Map -->
+          <section class="dash-section" id="map-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">🗺️</span>
+              <span data-i18n="dash_map_title">Demand Hotspot Map</span>
+            </h2>
+            <div id="dashboard-map"></div>
+            <div class="map-legend" id="map-legend">
+              <button class="map-legend-btn active" data-layer="heatmap" id="toggle-heatmap">
+                <span>🔥</span> <span data-i18n="dash_layer_heat">Heatmap</span>
+              </button>
+              <button class="map-legend-btn" data-layer="schools" id="toggle-schools">
+                <span>🏫</span> <span data-i18n="dash_layer_schools">Schools</span>
+              </button>
+              <button class="map-legend-btn" data-layer="hospitals" id="toggle-hospitals">
+                <span>🏥</span> <span data-i18n="dash_layer_hospitals">Hospitals</span>
+              </button>
+              <button class="map-legend-btn" data-layer="submissions" id="toggle-submissions">
+                <span>📌</span> <span data-i18n="dash_layer_submissions">Submissions</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- AI Priority Ranking Table -->
+          <section class="dash-section" id="priority-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">🤖</span>
+              <span data-i18n="dash_priority_title">AI Priority Ranking</span>
+            </h2>
+            <div class="priority-table-wrap" id="priority-table-wrap">
+              <table class="priority-table" id="priority-table">
+                <thead>
+                  <tr>
+                    <th data-sort="rank" id="th-rank" data-i18n="dash_col_rank">#</th>
+                    <th data-sort="project" id="th-project" data-i18n="dash_col_project">Project</th>
+                    <th data-sort="ward" id="th-ward" data-i18n="dash_col_ward">Ward</th>
+                    <th data-sort="category" id="th-category" data-i18n="dash_col_category">Category</th>
+                    <th data-sort="citizenDemand" id="th-demand" data-i18n="dash_col_demand">Demand</th>
+                    <th data-sort="infraGap" id="th-infra" data-i18n="dash_col_infra">Infra Gap</th>
+                    <th data-sort="demographicNeed" id="th-demo" data-i18n="dash_col_demo">Demo Need</th>
+                    <th data-sort="feasibility" id="th-feasibility" data-i18n="dash_col_feasibility">Feasibility</th>
+                    <th data-sort="total" id="th-total" data-i18n="dash_col_total">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="priority-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="dash-col-right">
+
+          <!-- Theme Analysis -->
+          <section class="dash-section" id="theme-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">🎨</span>
+              <span data-i18n="dash_theme_title">Theme Analysis</span>
+            </h2>
+            <div class="chart-container chart-donut-container">
+              <canvas id="theme-chart" height="300"></canvas>
+            </div>
+            <div class="chart-legend" id="theme-legend"></div>
+          </section>
+
+          <!-- Submission Trends -->
+          <section class="dash-section" id="trends-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">📈</span>
+              <span data-i18n="dash_trends_title">Submission Trends</span>
+            </h2>
+            <div class="chart-container">
+              <canvas id="trends-chart" height="250"></canvas>
+            </div>
+          </section>
+
+          <!-- Word Cloud -->
+          <section class="dash-section" id="wordcloud-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">💬</span>
+              <span data-i18n="dash_wordcloud_title">Key Topics</span>
+            </h2>
+            <div class="word-cloud" id="word-cloud"></div>
+          </section>
+
+          <!-- Ward Comparison -->
+          <section class="dash-section" id="ward-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">🏘️</span>
+              <span data-i18n="dash_ward_title">Ward Comparison</span>
+            </h2>
+            <div class="chart-container">
+              <canvas id="ward-chart" height="300"></canvas>
+            </div>
+          </section>
+
+          <!-- Demand vs Need Radar -->
+          <section class="dash-section" id="radar-section">
+            <h2 class="dash-section-title">
+              <span class="section-icon">🎯</span>
+              <span data-i18n="dash_radar_title">Demand vs Need</span>
+            </h2>
+            <div class="radar-ward-selector">
+              <select id="radar-ward-select" class="filter-select filter-select-sm">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div class="chart-container">
+              <canvas id="radar-chart" height="300"></canvas>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- Recent Submissions Ticker -->
+      <section class="dash-section ticker-section" id="ticker-section">
+        <h2 class="dash-section-title">
+          <span class="section-icon">🔔</span>
+          <span data-i18n="dash_ticker_title">Recent Submissions</span>
+        </h2>
+        <div class="ticker" id="ticker">
+          <div class="ticker-track" id="ticker-track">
+            <!-- JS populated -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 class="footer-brand">
+            <span class="nav-brand-icon">🏛️</span>
+            <span>JanPriority</span>
+          </h3>
+          <p class="footer-desc" data-i18n="footer_desc">AI-powered constituency development planning. Empowering citizens, enabling representatives.</p>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-heading" data-i18n="footer_links">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html" data-i18n="nav_citizen">Submit Suggestion</a></li>
+            <li><a href="dashboard.html" data-i18n="nav_dashboard">MP Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-heading" data-i18n="footer_about">About</h4>
+          <p class="footer-text" data-i18n="footer_about_text">A demonstration of how AI can surface citizen priorities and infrastructure gaps for smarter constituency development.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="footer_copy">&copy; 2026 JanPriority. Built with ❤️ for Indian democracy.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/nlp.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

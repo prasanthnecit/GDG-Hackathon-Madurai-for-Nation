@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JanPriority — Your Voice Shapes Your Community</title>
+  <meta name="description" content="Submit development suggestions for your constituency. AI-powered citizen feedback platform for constituency development planning.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/citizen.css">
+</head>
+<body>
+  <!-- ═══════════════════ NAVBAR ═══════════════════ -->
+  <nav class="navbar" id="mainNavbar">
+    <div class="container flex-between" style="height:100%">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon">🏛️</span>
+        <span data-i18n="nav_brand">JanPriority</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link active" data-i18n="nav_citizen">Submit Suggestion</a>
+        <a href="dashboard.html" class="nav-link" data-i18n="nav_dashboard">MP Dashboard</a>
+      </div>
+      <div class="lang-switcher" id="langSwitcher">
+        <button class="lang-btn active" data-lang="en" id="langBtnEn">EN</button>
+        <button class="lang-btn" data-lang="hi" id="langBtnHi">हि</button>
+        <button class="lang-btn" data-lang="ta" id="langBtnTa">த</button>
+        <button class="lang-btn" data-lang="te" id="langBtnTe">తె</button>
+      </div>
+      <button class="nav-hamburger" id="navHamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════ HERO SECTION ═══════════════════ -->
+  <section class="hero" id="heroSection">
+    <!-- Floating decorative elements -->
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+    <div class="hero-particles" id="heroParticles"></div>
+
+    <div class="container hero-content">
+      <h1 class="hero-title text-gradient" data-i18n="hero_title">Your Voice Shapes Your Community</h1>
+      <p class="hero-subtitle" data-i18n="hero_subtitle">
+        Share your development suggestions and help prioritize what matters most in your constituency. Every voice counts.
+      </p>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat-card glass-card">
+          <span class="stat-number" id="statSuggestions" data-target="0">0</span>
+          <span class="stat-label" data-i18n="stat_suggestions">Suggestions</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card glass-card">
+          <span class="stat-number" data-target="8">0</span>
+          <span class="stat-label" data-i18n="stat_wards">Wards</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card glass-card">
+          <span class="stat-number" data-target="4">0</span>
+          <span class="stat-label" data-i18n="stat_languages">Languages</span>
+        </div>
+      </div>
+      <a href="#submissionForm" class="hero-cta" data-i18n="hero_cta">Share Your Suggestion ↓</a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ SUBMISSION FORM ═══════════════════ -->
+  <section class="form-section" id="formSection">
+    <div class="container">
+      <form class="submission-form card-glass" id="submissionForm" autocomplete="off">
+        <div class="form-header">
+          <h2 class="form-title" data-i18n="form_title">Share Your Suggestion</h2>
+          <p class="form-desc" data-i18n="form_desc">Tell us about a development need in your area</p>
+        </div>
+
+        <!-- ── Input Mode Tabs ── -->
+        <div class="input-tabs" id="inputTabs" role="tablist">
+          <button type="button" class="input-tab active" data-mode="text" role="tab" aria-selected="true" id="tabText">
+            <span class="tab-icon">📝</span>
+            <span class="tab-label" data-i18n="tab_text">Text</span>
+          </button>
+          <button type="button" class="input-tab" data-mode="voice" role="tab" aria-selected="false" id="tabVoice">
+            <span class="tab-icon">🎤</span>
+            <span class="tab-label" data-i18n="tab_voice">Voice</span>
+          </button>
+          <button type="button" class="input-tab" data-mode="photo" role="tab" aria-selected="false" id="tabPhoto">
+            <span class="tab-icon">📸</span>
+            <span class="tab-label" data-i18n="tab_photo">Photo</span>
+          </button>
+        </div>
+
+        <!-- ── Text Mode Panel ── -->
+        <div class="input-panel active" id="panelText" role="tabpanel">
+          <div class="form-group">
+            <label class="form-label" for="suggestionText" data-i18n="form_text_label">Your Suggestion</label>
+            <textarea 
+              class="textarea" 
+              id="suggestionText" 
+              rows="5" 
+              maxlength="2000"
+              data-i18n-placeholder="form_text_placeholder"
+              placeholder="Describe a development need or suggestion for your area..."
+            ></textarea>
+            <div class="char-count">
+              <span id="charCount">0</span> / 2000
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Voice Mode Panel ── -->
+        <div class="input-panel" id="panelVoice" role="tabpanel">
+          <div class="voice-input-container">
+            <button type="button" class="voice-record-btn" id="voiceRecordBtn" aria-label="Start recording">
+              <svg class="mic-icon" viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+              <span class="pulse-ring"></span>
+              <span class="pulse-ring pulse-ring-2"></span>
+            </button>
+            <p class="voice-status" id="voiceStatus" data-i18n="voice_tap_start">Tap to start recording</p>
+            <div class="voice-transcript glass-card" id="voiceTranscript">
+              <p class="transcript-placeholder" data-i18n="voice_transcript_placeholder">Your speech will appear here...</p>
+            </div>
+            <p class="voice-unsupported hidden" id="voiceUnsupported" data-i18n="voice_unsupported">
+              Voice input is not supported in this browser. Please use Chrome or Edge.
+            </p>
+          </div>
+        </div>
+
+        <!-- ── Photo Mode Panel ── -->
+        <div class="input-panel" id="panelPhoto" role="tabpanel">
+          <div class="photo-upload-container">
+            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload photo">
+              <div class="drop-zone-content" id="dropZoneContent">
+                <svg class="camera-icon" viewBox="0 0 24 24" width="48" height="48" fill="currentColor" opacity="0.4">
+                  <path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/>
+                  <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>
+                </svg>
+                <p class="drop-text" data-i18n="photo_drop_text">Drag & drop a photo here, or click to browse</p>
+                <p class="drop-hint" data-i18n="photo_drop_hint">Supports JPG, PNG, WebP (max 10MB)</p>
+              </div>
+              <input type="file" class="file-input" id="photoInput" accept="image/*" tabindex="-1">
+            </div>
+            <div class="photo-preview hidden" id="photoPreview">
+              <img id="previewImage" alt="Preview" class="preview-img">
+              <button type="button" class="remove-photo-btn" id="removePhotoBtn" aria-label="Remove photo">✕</button>
+            </div>
+            <div class="ai-description hidden" id="aiDescription">
+              <label class="form-label" data-i18n="photo_ai_label">
+                <span class="ai-badge">✨ AI</span> Description
+              </label>
+              <textarea class="textarea" id="photoDescText" rows="3" data-i18n-placeholder="photo_ai_placeholder" placeholder="AI-generated description of your photo..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Common Fields ── -->
+        <div class="common-fields">
+          <!-- Category -->
+          <div class="form-group">
+            <label class="form-label" for="categorySelect" data-i18n="form_category">Category</label>
+            <select class="select" id="categorySelect" required>
+              <option value="" data-i18n="form_category_placeholder">Select a category...</option>
+            </select>
+          </div>
+
+          <!-- Urgency -->
+          <div class="form-group">
+            <label class="form-label" data-i18n="form_urgency">Urgency Level</label>
+            <div class="urgency-pills" id="urgencyPills">
+              <label class="urgency-pill" data-urgency="low">
+                <input type="radio" name="urgency" value="low" id="urgencyLow">
+                <span class="pill-text" data-i18n="urgency_low">Low</span>
+              </label>
+              <label class="urgency-pill selected" data-urgency="medium">
+                <input type="radio" name="urgency" value="medium" id="urgencyMedium" checked>
+                <span class="pill-text" data-i18n="urgency_medium">Medium</span>
+              </label>
+              <label class="urgency-pill" data-urgency="high">
+                <input type="radio" name="urgency" value="high" id="urgencyHigh">
+                <span class="pill-text" data-i18n="urgency_high">High</span>
+              </label>
+              <label class="urgency-pill" data-urgency="critical">
+                <input type="radio" name="urgency" value="critical" id="urgencyCritical">
+                <span class="pill-text" data-i18n="urgency_critical">Critical</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Ward -->
+          <div class="form-group">
+            <label class="form-label" for="wardSelect" data-i18n="form_ward">Ward / Area</label>
+            <select class="select" id="wardSelect" required>
+              <option value="" data-i18n="form_ward_placeholder">Select your ward...</option>
+            </select>
+          </div>
+
+          <!-- Location Map -->
+          <div class="form-group">
+            <label class="form-label" data-i18n="form_location">Pin Your Location</label>
+            <p class="form-hint" data-i18n="form_location_hint">Drag the marker or click on the map to set the exact location</p>
+            <div class="location-map-container" id="locationMapContainer">
+              <div id="locationMap"></div>
+            </div>
+            <input type="hidden" id="locationLat" value="28.6200">
+            <input type="hidden" id="locationLng" value="77.2100">
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-text" data-i18n="form_submit">Submit Suggestion</span>
+            <span class="btn-icon">→</span>
+            <span class="btn-loader hidden" id="submitLoader">
+              <span class="loader-dot"></span>
+              <span class="loader-dot"></span>
+              <span class="loader-dot"></span>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ SUCCESS MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-card card-glass">
+      <div class="modal-checkmark" id="modalCheckmark">
+        <svg viewBox="0 0 52 52" width="80" height="80">
+          <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none" stroke="url(#checkGradient)" stroke-width="2"/>
+          <path class="checkmark-check" fill="none" stroke="url(#checkGradient)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+          <defs>
+            <linearGradient id="checkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#14b8a6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h2 class="modal-title" data-i18n="modal_thank_you">Thank You!</h2>
+      <p class="modal-message" data-i18n="modal_message">Your suggestion has been recorded and will help shape development priorities.</p>
+      <div class="tracking-id-container">
+        <span class="tracking-label" data-i18n="modal_tracking_label">Tracking ID</span>
+        <span class="tracking-id-badge" id="trackingIdBadge">JP-000000</span>
+      </div>
+      <button type="button" class="btn-submit btn-another" id="submitAnotherBtn">
+        <span data-i18n="modal_submit_another">Submit Another</span>
+      </button>
+      <p class="modal-auto-close" data-i18n="modal_auto_close">This window will close automatically in 5 seconds</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer class="footer" id="mainFooter">
+    <div class="container">
+      <div class="footer-brand">
+        <span class="footer-icon">🏛️</span>
+        <span class="footer-name" data-i18n="nav_brand">JanPriority</span>
+      </div>
+      <p class="footer-tagline" data-i18n="footer_tagline">Powered by AI for People's Priorities</p>
+      <div class="footer-links">
+        <a href="dashboard.html" class="footer-link" data-i18n="nav_dashboard">MP Dashboard</a>
+      </div>
+      <p class="footer-copy">© 2026 JanPriority. <span data-i18n="footer_rights">All rights reserved.</span></p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/citizen.js"></script>
+</body>
+</html>
